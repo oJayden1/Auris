@@ -23,14 +23,17 @@ jobs:
       - run: chmod +x gradlew
 
       # Give the test build its own package ID and app name ("Auris v2") so it
-      # installs side-by-side with the original Auris without conflicting.
-      - name: Configure side-by-side package ID and app name
+      # installs side-by-side with the original Auris without conflicting, and
+      # build only arm64-v8a to keep the download small and fast.
+      - name: Configure side-by-side package ID, app name, and arm64-v8a split
         run: |
           set -euo pipefail
           sed -i 's/applicationId = "com\.dev\.bitchord"/applicationId = "com.ojayden1.auris.v2"/' app/build.gradle.kts
           sed -i -E 's/resValue\("string", "app_name", "[^"]*"\)/resValue("string", "app_name", "Auris v2")/' app/build.gradle.kts
+          sed -i 's/include("armeabi-v7a", "arm64-v8a", "x86_64")/include("arm64-v8a")/' app/build.gradle.kts
+          sed -i 's/isUniversalApk = true/isUniversalApk = false/' app/build.gradle.kts
           sed -i -E 's|<string name="app_name">[^<]*</string>|<string name="app_name">Auris v2</string>|' app/src/main/res/values/strings.xml
-          grep -E 'applicationId = "com\.ojayden1\.auris\.v2"|app_name", "Auris v2"' app/build.gradle.kts
+          grep -E 'applicationId = "com\.ojayden1\.auris\.v2"|app_name", "Auris v2"|include\("arm64-v8a"\)|isUniversalApk = false' app/build.gradle.kts
           grep 'Auris v2' app/src/main/res/values/strings.xml
 
       # Sign with this fork's own keystore (ANDROID_KEYSTORE_B64), separate from
