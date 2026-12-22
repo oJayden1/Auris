@@ -32,8 +32,10 @@ jobs:
           sed -i -E 's/resValue\("string", "app_name", "[^"]*"\)/resValue("string", "app_name", "Auris v2")/' app/build.gradle.kts
           sed -i 's/include("armeabi-v7a", "arm64-v8a", "x86_64")/include("arm64-v8a")/' app/build.gradle.kts
           sed -i 's/isUniversalApk = true/isUniversalApk = false/' app/build.gradle.kts
-          sed -i -E 's|<string name="app_name">[^<]*</string>|<string name="app_name">Auris v2</string>|' app/src/main/res/values/strings.xml
+          sed -i 's/android:label="@string\/app_name"/android:label="Auris v2"/' app/src/main/AndroidManifest.xml
+          find app/src/main/res -name "strings.xml" -exec sed -i -E 's|<string name="app_name">[^<]*</string>|<string name="app_name">Auris v2</string>|' {} +
           grep -E 'applicationId = "com\.ojayden1\.auris\.v2"|app_name", "Auris v2"|include\("arm64-v8a"\)|isUniversalApk = false' app/build.gradle.kts
+          grep 'android:label="Auris v2"' app/src/main/AndroidManifest.xml
           grep 'Auris v2' app/src/main/res/values/strings.xml
 
       # Sign with this fork's own keystore (ANDROID_KEYSTORE_B64), separate from
